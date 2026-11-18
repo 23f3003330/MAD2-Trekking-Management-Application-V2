@@ -23,7 +23,9 @@ function links() {
     ]
   }
   return [
-    { text: 'Dashboard', to: '/user', icon: 'grid' },
+    { text: 'Treks', to: '/user', icon: 'grid' },
+    { text: 'My Bookings', to: '/user/bookings', icon: 'journal-text' },
+    { text: 'Profile', to: '/user/profile', icon: 'person-circle' },
   ]
 }
 
