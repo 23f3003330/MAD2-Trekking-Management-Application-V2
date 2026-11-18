@@ -1,0 +1,663 @@
+openapi: 3.0.0
+info:
+  title: Trekking Management Application V2 API
+  version: 1.0.0
+  description: rest api for trek management app. protected routes need Authorization Bearer token.
+servers:
+  - url: http://127.0.0.1:5000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/register:
+    post:
+      tags: [auth]
+      summary: trekker self registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+  /api/login:
+    post:
+      tags: [auth]
+      summary: login for all roles, returns jwt token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+  /api/me:
+    get:
+      tags: [auth]
+      summary: current logged in user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/stats:
+    get:
+      tags: [admin]
+      summary: dashboard counts, trek report, status count
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/treks:
+    get:
+      tags: [admin]
+      summary: list treks, search with ?q= (name or id)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+    post:
+      tags: [admin]
+      summary: add trek
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                location:
+                  type: string
+                difficulty:
+                  type: string
+                duration:
+                  type: integer
+                start_date:
+                  type: string
+                total_slots:
+                  type: integer
+                price:
+                  type: integer
+                description:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/treks/{trek_id}:
+    put:
+      tags: [admin]
+      summary: edit trek (also status)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                location:
+                  type: string
+                difficulty:
+                  type: string
+                duration:
+                  type: integer
+                start_date:
+                  type: string
+                total_slots:
+                  type: integer
+                price:
+                  type: integer
+                description:
+                  type: string
+                status:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+    delete:
+      tags: [admin]
+      summary: delete trek and its bookings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/treks/{trek_id}/assign:
+    put:
+      tags: [admin]
+      summary: assign staff to trek
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                staff_id:
+                  type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/staff:
+    get:
+      tags: [admin]
+      summary: list staff, search with ?q=
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+    post:
+      tags: [admin]
+      summary: add staff
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                experience:
+                  type: integer
+                specialization:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/staff/{staff_id}:
+    put:
+      tags: [admin]
+      summary: edit staff
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: staff_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                password:
+                  type: string
+                experience:
+                  type: integer
+                specialization:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+    delete:
+      tags: [admin]
+      summary: delete staff, their treks go back to pending
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: staff_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/users:
+    get:
+      tags: [admin]
+      summary: list trekkers, search with ?q=
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/users/{user_id}/toggle:
+    put:
+      tags: [admin]
+      summary: blacklist or unblock user / staff
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/admin/bookings:
+    get:
+      tags: [admin]
+      summary: all bookings / trekking history
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/staff/treks:
+    get:
+      tags: [staff]
+      summary: my assigned treks with trekker count
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/staff/treks/{trek_id}:
+    get:
+      tags: [staff]
+      summary: one assigned trek with participants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/staff/treks/{trek_id}/slots:
+    put:
+      tags: [staff]
+      summary: update available slots
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                available_slots:
+                  type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/staff/treks/{trek_id}/status:
+    put:
+      tags: [staff]
+      summary: update status (open, closed, ongoing, completed)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/staff/bookings/{booking_id}/remove:
+    put:
+      tags: [staff]
+      summary: remove participant (booking cancelled)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/treks:
+    get:
+      tags: [user]
+      summary: open treks, filters ?q= &location= &difficulty= &max_days=
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/treks/{trek_id}/book:
+    post:
+      tags: [user]
+      summary: book trek (must be open, no duplicate, slots left)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: trek_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/bookings:
+    get:
+      tags: [user]
+      summary: my bookings and history
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/bookings/{booking_id}/cancel:
+    put:
+      tags: [user]
+      summary: cancel my booking before trek starts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/profile:
+    get:
+      tags: [user]
+      summary: my profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+    put:
+      tags: [user]
+      summary: update name / password
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/export:
+    post:
+      tags: [user]
+      summary: start csv export celery task, returns task_id
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/export/{task_id}:
+    get:
+      tags: [user]
+      summary: check export task status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
+  /api/user/export/download/{file_name}:
+    get:
+      tags: [user]
+      summary: download exported csv
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: file_name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: success
+        '400':
+          description: validation error
+        '401':
+          description: no or invalid token
+        '403':
+          description: wrong role or blocked
