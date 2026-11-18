@@ -1,0 +1,24 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px;">
+  <h2 style="color: #198754;">TrekMate - Monthly Report</h2>
+  <p>{{ from_date }} to {{ to_date }}</p>
+
+  <table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+    <tr><td>Treks conducted</td><td><b>{{ treks_conducted }}</b></td></tr>
+    <tr><td>Participants (completed)</td><td><b>{{ participants }}</b></td></tr>
+    <tr><td>Total bookings</td><td><b>{{ total_bookings }}</b></td></tr>
+    <tr><td>Cancelled bookings</td><td><b>{{ cancelled }}</b></td></tr>
+    <tr><td>New trekkers joined</td><td><b>{{ new_users }}</b></td></tr>
+  </table>
+
+  <h3>Popular treks</h3>
+  {% if popular %}
+  <table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+    <tr style="background: #eee;"><th>Trek</th><th>Bookings</th></tr>
+    {% for name, num in popular %}
+    <tr><td>{{ name }}</td><td>{{ num }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>no bookings this month</p>
+  {% endif %}
+</div>

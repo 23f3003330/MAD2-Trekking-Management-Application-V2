@@ -1,7 +1,9 @@
-from flask import Blueprint, request
+import os
+from flask import Blueprint, request, send_from_directory
 from werkzeug.security import generate_password_hash
 from models import db, User, Trek, Booking
 from utils import role_required, current_user_id
+from celery_app import celery
 
 user_bp = Blueprint("user", __name__)
 
@@ -133,3 +135,34 @@ def update_profile():
 
     db.session.commit()
     return {"message": "profile updated", "user": user.to_dict()}, 200
+
+
+# csv export - celery me task bhej do, user ko wait nahi karna padega
+@user_bp.route("/api/user/export", methods=["POST"])
+@role_required("user")
+def start_export():
+    # send_task naam se task bhejta hai, tasks.py import nahi karna pada (warna circular import hota)
+    task = celery.send_task("tasks.export_csv", args=[current_user_id()])
+    return {"message": "export started, we will notify you", "task_id": task.id}, 202
+
+
+# frontend baar baar ye check karega ki task khatam hua ya nahi
+@user_bp.route("/api/user/export/<task_id>", methods=["GET"])
+@role_required("user")
+def export_status(task_id):
+    result = celery.AsyncResult(task_id)
+    if result.state == "SUCCESS":
+        return {"ready": True, "file_name": result.result}, 200
+    if result.state == "FAILURE":
+        return {"ready": False, "message": "export failed"}, 500
+    return {"ready": False}, 200
+
+
+@user_bp.route("/api/user/export/download/<file_name>", methods=["GET"])
+@role_required("user")
+def download_export(file_name):
+    # dusre user ki file download na kar paye
+    if not file_name.startswith(f"history_{current_user_id()}_"):
+        return {"message": "not allowed"}, 403
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "exports")
+    return send_from_directory(folder, file_name, as_attachment=True)

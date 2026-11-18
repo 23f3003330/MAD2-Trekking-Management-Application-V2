@@ -32,6 +32,52 @@ async function cancelBooking(b) {
   }
 }
 
+// csv export
+const exporting = ref(false)
+const exportFile = ref('')
+
+async function startExport() {
+  msg.value = ''
+  error.value = ''
+  exportFile.value = ''
+  try {
+    const res = await api.post('/user/export')
+    exporting.value = true
+    msg.value = res.data.message
+    const taskId = res.data.task_id
+
+    // har 2 sec me check karo task complete hua ya nahi
+    const timer = setInterval(async () => {
+      try {
+        const st = await api.get('/user/export/' + taskId)
+        if (st.data.ready) {
+          clearInterval(timer)
+          exporting.value = false
+          exportFile.value = st.data.file_name
+          msg.value = 'export ready! file is also sent to your email'
+        }
+      } catch (err) {
+        clearInterval(timer)
+        exporting.value = false
+        error.value = errorMsg(err)
+      }
+    }, 2000)
+  } catch (err) {
+    error.value = errorMsg(err)
+  }
+}
+
+// token ke saath file lani padti hai, isliye seedha link nahi diya
+async function downloadFile() {
+  const res = await api.get('/user/export/download/' + exportFile.value, { responseType: 'blob' })
+  const url = URL.createObjectURL(res.data)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = exportFile.value
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 function badge(status) {
   if (status === 'booked') return 'bg-primary'
   if (status === 'completed') return 'bg-success'
@@ -43,8 +89,17 @@ onMounted(loadBookings)
 
 <template>
   <div class="container py-4">
-    <h4 class="fw-bold mb-3">My Bookings</h4>
-    <div v-if="msg" class="alert alert-success py-2">{{ msg }}</div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">My Bookings</h4>
+      <button class="btn btn-outline-success" :disabled="exporting" @click="startExport">
+        <span v-if="exporting" class="spinner-border spinner-border-sm me-1"></span>
+        <i v-else class="bi bi-download me-1"></i>Export CSV
+      </button>
+    </div>
+    <div v-if="msg" class="alert alert-success py-2">
+      {{ msg }}
+      <button v-if="exportFile" class="btn btn-sm btn-success ms-2" @click="downloadFile">Download</button>
+    </div>
     <div v-if="error" class="alert alert-danger py-2">{{ error }}</div>
 
     <!-- current bookings -->
