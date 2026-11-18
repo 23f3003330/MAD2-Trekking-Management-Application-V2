@@ -1,6 +1,7 @@
 from flask import Blueprint, request
 from models import db, Trek, Booking
 from utils import role_required, current_user_id, mark_trek_completed
+from cache import clear_trek_cache
 
 staff_bp = Blueprint("staff", __name__)
 
@@ -72,6 +73,7 @@ def update_slots(trek_id):
 
     trek.available_slots = slots
     db.session.commit()
+    clear_trek_cache()
     return {"message": "slots updated"}, 200
 
 
@@ -95,6 +97,7 @@ def update_status(trek_id):
     else:
         trek.status = status
     db.session.commit()
+    clear_trek_cache()
     return {"message": f"trek marked as {status}"}, 200
 
 
@@ -113,4 +116,5 @@ def remove_participant(booking_id):
     booking.status = "cancelled"
     booking.trek.available_slots += 1  # seat wapas khali
     db.session.commit()
+    clear_trek_cache()
     return {"message": f"{booking.user.name} removed from trek"}, 200

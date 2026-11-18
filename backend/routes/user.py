@@ -4,33 +4,28 @@ from werkzeug.security import generate_password_hash
 from models import db, User, Trek, Booking
 from utils import role_required, current_user_id
 from celery_app import celery
+from cache import cache, clear_trek_cache
 
 user_bp = Blueprint("user", __name__)
+
+
+# open treks list cache se, warna db se
+def get_open_treks():
+    treks = cache.get("open_treks")
+    if treks is None:
+        treks = [t.to_dict() for t in Trek.query.filter_by(status="open").order_by(Trek.start_date).all()]
+        cache.set("open_treks", treks, timeout=300)  # 5 min
+    return treks
 
 
 # open treks with search + filters
 @user_bp.route("/api/user/treks", methods=["GET"])
 @role_required("user")
 def open_treks():
-    q = request.args.get("q", "").strip()
+    q = request.args.get("q", "").strip().lower()
     difficulty = request.args.get("difficulty", "")
-    location = request.args.get("location", "").strip()
+    location = request.args.get("location", "").strip().lower()
     max_days = request.args.get("max_days", "")
-
-    # user ko sirf open treks dikhne chahiye
-    query = Trek.query.filter_by(status="open")
-
-    # jo filter diya hai wahi lagao, baaki skip
-    if q:
-        query = query.filter(Trek.name.ilike(f"%{q}%"))
-    if difficulty:
-        query = query.filter(Trek.difficulty == difficulty)
-    if location:
-        query = query.filter(Trek.location.ilike(f"%{location}%"))
-    if max_days.isdigit():
-        query = query.filter(Trek.duration <= int(max_days))
-
-    treks = query.order_by(Trek.start_date).all()
 
     # kaunse treks maine already book kiye hai, taaki button pe "booked" dikha sake
     my_trek_ids = []
@@ -38,11 +33,20 @@ def open_treks():
         if b.status != "cancelled":
             my_trek_ids.append(b.trek_id)
 
+    # list cache se aayi, filter yahi python me laga diya
+    # jo filter match nahi kiya usko skip (continue)
     result = []
-    for t in treks:
-        d = t.to_dict()
-        d["already_booked"] = t.id in my_trek_ids
-        result.append(d)
+    for t in get_open_treks():
+        if q and q not in t["name"].lower():
+            continue
+        if difficulty and t["difficulty"] != difficulty:
+            continue
+        if location and location not in t["location"].lower():
+            continue
+        if max_days.isdigit() and t["duration"] > int(max_days):
+            continue
+        t["already_booked"] = t["id"] in my_trek_ids
+        result.append(t)
     return {"treks": result}, 200
 
 
@@ -74,6 +78,7 @@ def book_trek(trek_id):
     trek.available_slots -= 1  # ek seat kam
     db.session.add(booking)
     db.session.commit()
+    clear_trek_cache()  # slots change hue
     return {"message": f"{trek.name} booked successfully"}, 201
 
 
@@ -104,6 +109,7 @@ def cancel_booking(booking_id):
     booking.status = "cancelled"
     booking.trek.available_slots += 1  # seat wapas
     db.session.commit()
+    clear_trek_cache()
     return {"message": "booking cancelled"}, 200
 
 

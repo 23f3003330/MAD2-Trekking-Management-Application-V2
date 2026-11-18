@@ -3,6 +3,7 @@ from flask import Blueprint, request
 from werkzeug.security import generate_password_hash
 from models import db, User, StaffProfile, Trek, Booking
 from utils import role_required, mark_trek_completed
+from cache import cache, clear_trek_cache
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -11,6 +12,7 @@ admin_bp = Blueprint("admin", __name__)
 
 @admin_bp.route("/api/admin/stats", methods=["GET"])
 @role_required("admin")
+@cache.cached(timeout=60, key_prefix="admin_stats")  # stats 1 min tak cache me
 def admin_stats():
     counts = {
         "treks": Trek.query.count(),
@@ -98,13 +100,21 @@ def read_trek_form(data):
 @role_required("admin")
 def get_treks():
     q = request.args.get("q", "").strip()
-    query = Trek.query
-    if q:
-        # number hai toh id se search, warna naam se
-        if q.isdigit():
-            query = query.filter(Trek.id == int(q))
-        else:
-            query = query.filter(Trek.name.ilike(f"%{q}%"))
+
+    # search nahi kiya toh poori list cache se de do
+    if not q:
+        treks = cache.get("all_treks")
+        if treks is None:
+            # cache me nahi mila, db se lao aur cache me daal do
+            treks = [t.to_dict() for t in Trek.query.order_by(Trek.start_date).all()]
+            cache.set("all_treks", treks, timeout=300)
+        return {"treks": treks}, 200
+
+    # number hai toh id se search, warna naam se
+    if q.isdigit():
+        query = Trek.query.filter(Trek.id == int(q))
+    else:
+        query = Trek.query.filter(Trek.name.ilike(f"%{q}%"))
     treks = query.order_by(Trek.start_date).all()
     return {"treks": [t.to_dict() for t in treks]}, 200
 
@@ -121,6 +131,7 @@ def add_trek():
     trek.status = "pending"  # staff assign hone tak pending
     db.session.add(trek)
     db.session.commit()
+    clear_trek_cache()
     return {"message": "trek added", "trek": trek.to_dict()}, 201
 
 
@@ -153,6 +164,7 @@ def edit_trek(trek_id):
         trek.status = status
 
     db.session.commit()
+    clear_trek_cache()
     return {"message": "trek updated", "trek": trek.to_dict()}, 200
 
 
@@ -164,6 +176,7 @@ def delete_trek(trek_id):
         return {"message": "trek not found"}, 404
     db.session.delete(trek)  # bookings bhi delete ho jayengi (cascade)
     db.session.commit()
+    clear_trek_cache()
     return {"message": "trek deleted"}, 200
 
 
@@ -184,6 +197,7 @@ def assign_staff(trek_id):
     if trek.status == "pending":
         trek.status = "approved"
     db.session.commit()
+    clear_trek_cache()
     return {"message": f"{staff.name} assigned to {trek.name}"}, 200
 
 
@@ -259,6 +273,7 @@ def edit_staff(staff_id):
     staff.staff_profile.specialization = data.get("specialization", "")
 
     db.session.commit()
+    clear_trek_cache()  # trek list me staff ka naam dikhta hai
     return {"message": "staff updated"}, 200
 
 
@@ -276,6 +291,7 @@ def delete_staff(staff_id):
 
     db.session.delete(staff)
     db.session.commit()
+    clear_trek_cache()
     return {"message": "staff deleted"}, 200
 
 

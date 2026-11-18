@@ -2,6 +2,7 @@ from datetime import timedelta
 from flask import Flask
 from flask_jwt_extended import JWTManager
 from models import db
+from cache import cache
 from create_admin import make_admin
 from routes.auth import auth_bp
 from routes.admin import admin_bp
@@ -19,8 +20,14 @@ app.config["SECRET_KEY"] = "trek-secret-key"
 app.config["JWT_SECRET_KEY"] = "trek-jwt-secret-key-for-mad2-project-2026"
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=24)  # 1 din tak login rahega
 
+# redis cache settings, db 2 use kiya (0 aur 1 celery use kar raha hai)
+app.config["CACHE_TYPE"] = "RedisCache"
+app.config["CACHE_REDIS_URL"] = "redis://localhost:6379/2"
+app.config["CACHE_DEFAULT_TIMEOUT"] = 300  # 5 min baad cache apne aap expire
+
 db.init_app(app)
 jwt = JWTManager(app)
+cache.init_app(app)
 
 # all routes are in routes/ folder as blueprints
 app.register_blueprint(auth_bp)
