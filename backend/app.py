@@ -5,6 +5,7 @@ from models import db
 from create_admin import make_admin
 from routes.auth import auth_bp
 from routes.admin import admin_bp
+from routes.staff import staff_bp
 
 app = Flask(__name__)
 
@@ -23,6 +24,7 @@ jwt = JWTManager(app)
 # all routes are in routes/ folder as blueprints
 app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
+app.register_blueprint(staff_bp)
 
 # tables + admin, app start hote hi ban jayenge
 with app.app_context():

@@ -9,6 +9,7 @@ import AdminStaff from './views/admin/AdminStaff.vue'
 import AdminUsers from './views/admin/AdminUsers.vue'
 import AdminBookings from './views/admin/AdminBookings.vue'
 import StaffDashboard from './views/staff/StaffDashboard.vue'
+import StaffTrek from './views/staff/StaffTrek.vue'
 import UserDashboard from './views/user/UserDashboard.vue'
 
 // meta.role = kon sa role ye page dekh sakta hai
@@ -24,6 +25,7 @@ const routes = [
   { path: '/admin/bookings', component: AdminBookings, meta: { role: 'admin' } },
 
   { path: '/staff', component: StaffDashboard, meta: { role: 'staff' } },
+  { path: '/staff/trek/:id', component: StaffTrek, meta: { role: 'staff' } },
 
   { path: '/user', component: UserDashboard, meta: { role: 'user' } },
 ]
