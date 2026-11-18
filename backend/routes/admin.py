@@ -2,12 +2,12 @@ from datetime import datetime
 from flask import Blueprint, request
 from werkzeug.security import generate_password_hash
 from models import db, User, StaffProfile, Trek, Booking
-from utils import role_required
+from utils import role_required, mark_trek_completed
 
 admin_bp = Blueprint("admin", __name__)
 
 
-# ---------------- dashboard + stats ----------------
+# dashboard + stats
 
 @admin_bp.route("/api/admin/stats", methods=["GET"])
 @role_required("admin")
@@ -53,7 +53,7 @@ def admin_stats():
     return {"counts": counts, "trek_report": trek_report, "status_count": status_count}, 200
 
 
-# ---------------- treks ----------------
+# treks
 
 # form data check karke trek ke fields return karta hai, galat hai toh error msg
 def read_trek_form(data):
@@ -147,7 +147,9 @@ def edit_trek(trek_id):
 
     # admin status bhi change kar sakta hai
     status = data.get("status")
-    if status in ["pending", "approved", "open", "closed", "ongoing", "completed"]:
+    if status == "completed" and trek.status != "completed":
+        mark_trek_completed(trek)
+    elif status in ["pending", "approved", "open", "closed", "ongoing", "completed"]:
         trek.status = status
 
     db.session.commit()
@@ -185,7 +187,7 @@ def assign_staff(trek_id):
     return {"message": f"{staff.name} assigned to {trek.name}"}, 200
 
 
-# ---------------- staff ----------------
+# staff
 
 def staff_dict(user):
     d = user.to_dict()
@@ -277,7 +279,7 @@ def delete_staff(staff_id):
     return {"message": "staff deleted"}, 200
 
 
-# ---------------- users ----------------
+# users
 
 @admin_bp.route("/api/admin/users", methods=["GET"])
 @role_required("admin")
@@ -313,7 +315,7 @@ def toggle_user(user_id):
     return {"message": f"{user.name} is blacklisted"}, 200
 
 
-# ---------------- bookings ----------------
+# bookings
 
 @admin_bp.route("/api/admin/bookings", methods=["GET"])
 @role_required("admin")

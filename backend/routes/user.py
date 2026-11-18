@@ -83,6 +83,28 @@ def my_bookings():
     return {"bookings": [b.to_dict() for b in bookings]}, 200
 
 
+# user apni booking cancel kar sakta hai, trek start hone se pehle
+@user_bp.route("/api/user/bookings/<int:booking_id>/cancel", methods=["PUT"])
+@role_required("user")
+def cancel_booking(booking_id):
+    booking = db.session.get(Booking, booking_id)
+
+    # dusre ki booking cancel nahi kar sakte
+    if not booking or booking.user_id != current_user_id():
+        return {"message": "booking not found"}, 404
+
+    if booking.status != "booked":
+        return {"message": "only booked treks can be cancelled"}, 400
+
+    if booking.trek.status in ["ongoing", "completed"]:
+        return {"message": "trek already started, cant cancel now"}, 400
+
+    booking.status = "cancelled"
+    booking.trek.available_slots += 1  # seat wapas
+    db.session.commit()
+    return {"message": "booking cancelled"}, 200
+
+
 @user_bp.route("/api/user/profile", methods=["GET"])
 @role_required("user")
 def get_profile():

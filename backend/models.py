@@ -104,6 +104,7 @@ class Booking(db.Model):
     booking_date = db.Column(db.DateTime, default=datetime.now)
     status = db.Column(db.String(20), default="booked")  # booked / cancelled / completed
     payment_status = db.Column(db.String(20), default="pending")  # pending / paid
+    completed_on = db.Column(db.DateTime, nullable=True)  # trek complete hone ki date
 
     def to_dict(self):
         return {
@@ -117,6 +118,7 @@ class Booking(db.Model):
             "booking_date": self.booking_date.strftime("%Y-%m-%d %H:%M"),
             "status": self.status,
             "payment_status": self.payment_status,
+            "completed_on": self.completed_on.strftime("%Y-%m-%d") if self.completed_on else None,
         }
 
     def __repr__(self):

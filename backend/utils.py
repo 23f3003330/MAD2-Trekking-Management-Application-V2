@@ -1,3 +1,4 @@
+from datetime import datetime
 from functools import wraps
 from flask_jwt_extended import verify_jwt_in_request, get_jwt, get_jwt_identity
 from models import db, User
@@ -32,3 +33,13 @@ def role_required(*roles):
 # small helper so i dont write int(get_jwt_identity()) everywhere
 def current_user_id():
     return int(get_jwt_identity())
+
+
+# trek complete hua toh uske saare booked log bhi complete ho jayenge
+# admin and staff dono yahi use karte hai
+def mark_trek_completed(trek):
+    trek.status = "completed"
+    for b in trek.bookings:
+        if b.status == "booked":
+            b.status = "completed"
+            b.completed_on = datetime.now()

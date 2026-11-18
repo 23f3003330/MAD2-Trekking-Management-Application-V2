@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 from models import db, Trek, Booking
-from utils import role_required, current_user_id
+from utils import role_required, current_user_id, mark_trek_completed
 
 staff_bp = Blueprint("staff", __name__)
 
@@ -90,7 +90,10 @@ def update_status(trek_id):
     if trek.status == "completed":
         return {"message": "trek is already completed"}, 400
 
-    trek.status = status
+    if status == "completed":
+        mark_trek_completed(trek)
+    else:
+        trek.status = status
     db.session.commit()
     return {"message": f"trek marked as {status}"}, 200
 
