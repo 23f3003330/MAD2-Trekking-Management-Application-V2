@@ -12,7 +12,6 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)  # hashed password store hoga, plain nahi
     role = db.Column(db.String(20), nullable=False, default="user")
-    phone = db.Column(db.String(15))
     is_active = db.Column(db.Boolean, default=True)  # false = blacklisted
     created_at = db.Column(db.DateTime, default=datetime.now)
 
@@ -32,7 +31,6 @@ class User(db.Model):
             "name": self.name,
             "email": self.email,
             "role": self.role,
-            "phone": self.phone,
             "is_active": self.is_active,
             "created_at": self.created_at.strftime("%Y-%m-%d"),
         }

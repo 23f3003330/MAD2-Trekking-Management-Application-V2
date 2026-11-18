@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import api, { errorMsg } from '../api'
 
 const router = useRouter()
-const form = ref({ name: '', email: '', phone: '', password: '' })
+const form = ref({ name: '', email: '', password: '' })
 const error = ref('')
 const success = ref('')
 
@@ -55,10 +55,6 @@ async function doRegister() {
             <div class="mb-3">
               <label class="form-label small fw-semibold">Email</label>
               <input v-model="form.email" type="email" class="form-control" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Phone</label>
-              <input v-model="form.phone" class="form-control" />
             </div>
             <div class="mb-4">
               <label class="form-label small fw-semibold">Password</label>

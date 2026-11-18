@@ -11,6 +11,10 @@ function links() {
   if (role === 'admin') {
     return [
       { text: 'Dashboard', to: '/admin', icon: 'grid' },
+      { text: 'Treks', to: '/admin/treks', icon: 'signpost-2' },
+      { text: 'Staff', to: '/admin/staff', icon: 'person-badge' },
+      { text: 'Users', to: '/admin/users', icon: 'people' },
+      { text: 'Bookings', to: '/admin/bookings', icon: 'journal-text' },
     ]
   }
   if (role === 'staff') {

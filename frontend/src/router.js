@@ -4,6 +4,10 @@ import { auth } from './api'
 import Login from './views/Login.vue'
 import Register from './views/Register.vue'
 import AdminDashboard from './views/admin/AdminDashboard.vue'
+import AdminTreks from './views/admin/AdminTreks.vue'
+import AdminStaff from './views/admin/AdminStaff.vue'
+import AdminUsers from './views/admin/AdminUsers.vue'
+import AdminBookings from './views/admin/AdminBookings.vue'
 import StaffDashboard from './views/staff/StaffDashboard.vue'
 import UserDashboard from './views/user/UserDashboard.vue'
 
@@ -14,6 +18,10 @@ const routes = [
   { path: '/register', component: Register },
 
   { path: '/admin', component: AdminDashboard, meta: { role: 'admin' } },
+  { path: '/admin/treks', component: AdminTreks, meta: { role: 'admin' } },
+  { path: '/admin/staff', component: AdminStaff, meta: { role: 'admin' } },
+  { path: '/admin/users', component: AdminUsers, meta: { role: 'admin' } },
+  { path: '/admin/bookings', component: AdminBookings, meta: { role: 'admin' } },
 
   { path: '/staff', component: StaffDashboard, meta: { role: 'staff' } },
 

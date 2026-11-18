@@ -14,7 +14,6 @@ def register():
     name = data.get("name", "").strip()
     email = data.get("email", "").strip().lower()
     password = data.get("password", "")
-    phone = data.get("phone", "")
 
     if not name or not email or not password:
         return {"message": "name, email and password are required"}, 400
@@ -28,7 +27,6 @@ def register():
     user = User(
         name=name,
         email=email,
-        phone=phone,
         password=generate_password_hash(password),
         role="user",  # hardcoded, koi bhi register karke admin na ban jaye
     )
